@@ -82,7 +82,7 @@ This example uses [[https://developers.google.com/youtube/v3/docs/channels][YouT
                              (shell-quote-argument url))))))
    #+end_src
    - fetch-content.py: A simple Python script that fetches the URL and prints the content
-     - Prerequisite: Ensure that the geckodrive executable is available on the search path
+     - Prerequisite: Ensure that [[https://github.com/mozilla/geckodriver/releases][the geckodrive executable]] is available on the search path
      #+begin_src python
      #!/usr/bin/env python3
      import sys
