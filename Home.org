@@ -89,7 +89,6 @@ This example uses [[https://developers.google.com/youtube/v3/docs/channels][YouT
      import time
      import requests
      from selenium import webdriver
-     from selenium.webdriver.support import expected_conditions as EC
      from selenium.webdriver.firefox.options import Options
 
      url = sys.argv[1]
