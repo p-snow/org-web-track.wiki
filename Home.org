@@ -116,7 +116,7 @@ This example uses [[https://developers.google.com/youtube/v3/docs/channels][YouT
                         (car)
                         (dom-text)
                         (split-string)
-                        (car))))             )
+                        (car)))))
    #+end_src
 3. Set up a new Org entry in Org file
    1) M-x org-web-track-setup-entry
