@@ -2,18 +2,61 @@ Welcome to the org-web-track wiki!
 
 * Tracking Item Examples
 
-This section demonstrates how to create tracking items in the form of workflows, including command execution and variable setting.
+This section showcases how to create tracking items in the form of workflows, including command execution and variable setting.
+
+** Product Prices on Shopping Sites
+:PROPERTIES:
+:CREATED:  [2024-10-10 Thu 15:08]
+:END:
+
+This example demonstrates price tracking on [[https://books.toscrape.com/][the pseudo shopping site]].
+
+1. Set up a new selector to extract the text in the tag whose class is "price_color"
+   #+begin_src emacs-lisp
+   (add-to-list 'org-web-track-selectors-alist
+                `(,(regexp-quote "books.toscrape.com") .
+                  [.price_color]))
+   #+end_src
+2. Set up a new Org entry
+   1) M-x org-web-track-setup-entry in Org file
+   2) URL: https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html
+
+** Stars on GitHub Repository
+:PROPERTIES:
+:CREATED:  [2024-10-10 Thu 11:32]
+:END:
+
+This example uses [[https://docs.github.com/en/rest/repos?apiVersion=2022-11-28][REST API endpoints for repositories]]
+
+1. Set up a new selector associated with the url-match "api.github.com/repos"
+   #+begin_src emacs-lisp
+   (add-to-list 'org-web-track-selectors-alist
+                (,(regexp-quote "api.github.com/repos") .
+                 ,(lambda (response)
+                    (assoc-default 'stargazers_count response))))
+   #+end_src
+2. Set up a new Org entry
+   1) M-x org-web-track-setup-entry in Org file
+   2) URL: https://api.github.com/repos/<OWNER>/<REPO>
+3. Set required HTTP headers described at [[https://docs.github.com/en/rest/repos/repos?apiVersion=2022-11-28#get-a-repository][the documentation]]
+   1) M-x org-web-track-set-http-headers
+   2) Input the followings in the minibuffer:
+      #+begin_src text
+      Accept: application/vnd.github+json
+      Authorization: Bearer <TOKEN>
+      X-GitHub-Api-Version: 2022-11-28
+      #+end_src
 
 ** YouTube Subscribers
 
-Via [[https://developers.google.com/youtube/v3/docs/channels][YouTube Data API]]
+This example uses [[https://developers.google.com/youtube/v3/docs/channels][YouTube Data API]]
 
-1. Set a new selector to obtain the number of subscribers to org-web-track-selectors-alist
+1. Set up a new selector associated with the url-match "www.googleapis.com/youtube/v3/channels"
+   - [[https://github.com/magnars/dash.el][dash.el]] Elisp library is required
    #+begin_src emacs-lisp
    (add-to-list 'org-web-track-selectors-alist
-                `(,(regexp-quote "www.googleapis.com/youtube/v3/channels")
+                `(,(regexp-quote "www.googleapis.com/youtube/v3/channels") .
                   (lambda (tree)
-                    (require 'dash nil t)
                     (->> tree
                          (assoc-default 'items)
                          (mapcar #'identity)
@@ -22,5 +65,59 @@ Via [[https://developers.google.com/youtube/v3/docs/channels][YouTube Data API]]
                          (assoc-default 'subscriberCount)))))
    #+end_src
 2. Set up a new Org entry
-   1) M-x org-web-track-setup-entry
+   1) M-x org-web-track-setup-entry in Org file
    2) URL: https://www.googleapis.com/youtube/v3/channels?part=statistics&id=<CHANNEL-ID>&key=<YouTube Data API Key>
+
+** Downloads count for the Emacs package on MELPA (dynamic web page)
+:PROPERTIES:
+:CREATED:  [2024-10-10 Thu 13:17]
+:END:
+
+1. Set up a new content fetcher to retrieve the dynamic website.
+   #+begin_src emacs-lisp
+   (add-to-list 'org-web-track-content-fetcher-alist
+                `(,(regexp-quote "melpa.org/#/") .
+                  (lambda (url)
+                    (shell-command-to-string
+                     (format "fetch-content.py %s"
+                             (shell-quote-argument url))))))
+   #+end_src
+   - fetch-content.py: A simple Python script that fetches the URL and prints the content
+     - Prerequisite: Ensure that the geckodrive executable is available on the search path
+     #+begin_src python
+     #!/usr/bin/env python3
+     import sys
+     import time
+     import requests
+     from selenium import webdriver
+     from selenium.webdriver.support import expected_conditions as EC
+     from selenium.webdriver.firefox.options import Options
+
+     url = sys.argv[1]
+
+     options = Options()
+     options.headless = True
+     driver = webdriver.Firefox(options=options)
+
+     driver.get(url)
+     time.sleep(10)
+     print(driver.page_source)
+     driver.quit()
+     #+end_src
+2. Set up a new selector associated with the url-match "melpa.org"
+   #+begin_src emacs-lisp
+   (add-to-list 'org-web-track-selectors-alist
+                `(,(regexp-quote "melpa.org/#/") .
+                  (lambda (dom)
+                    (-> dom
+                        (dom-by-class "dl-horizontal")
+                        (car)
+                        (dom-by-tag 'dd)
+                        (car)
+                        (dom-text)
+                        (split-string)
+                        (car))))             )
+   #+end_src
+3. Set up a new Org entry in Org file
+   1) M-x org-web-track-setup-entry
+   2) URL: https://melpa.org/#/<PACKAGE>
