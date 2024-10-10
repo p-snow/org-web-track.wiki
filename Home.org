@@ -32,8 +32,7 @@ This example uses [[https://docs.github.com/en/rest/repos?apiVersion=2022-11-28]
    #+begin_src emacs-lisp
    (add-to-list 'org-web-track-selectors-alist
                 (,(regexp-quote "api.github.com/repos") .
-                 ,(lambda (response)
-                    (assoc-default 'stargazers_count response))))
+                 ,(apply-partially 'assoc-default 'stargazers_count)))
    #+end_src
 2. Set up a new Org entry
    1) M-x org-web-track-setup-entry in Org file
