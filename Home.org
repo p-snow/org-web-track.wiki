@@ -31,8 +31,8 @@ This example uses [[https://docs.github.com/en/rest/repos?apiVersion=2022-11-28]
 1. Set up a new selector associated with the url-match "api.github.com/repos"
    #+begin_src emacs-lisp
    (add-to-list 'org-web-track-selectors-alist
-                (,(regexp-quote "api.github.com/repos") .
-                 ,(apply-partially 'assoc-default 'stargazers_count)))
+                `(,(regexp-quote "api.github.com/repos") .
+                  ,(apply-partially 'assoc-default 'stargazers_count)))
    #+end_src
 2. Set up a new Org entry
    1) M-x org-web-track-setup-entry in Org file
