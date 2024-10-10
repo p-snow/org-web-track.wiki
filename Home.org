@@ -1,25 +1,26 @@
 Welcome to the org-web-track wiki!
 
-* Selector examples
+* Tracking Item Examples
 
-This section showcases selectors for =org-web-track-selectors-alist=, as well as an Org Mode entry.
+This section demonstrates how to create tracking items in the form of workflows, including command execution and variable setting.
 
-** YouTube
+** YouTube Subscribers
 
-- The number of subscribers for YouTube channels
-  entry:
-  #+begin_src org
-  ,* my YouTube subscribers
-  :PROPERTIES:
-  :TRACK_URL: https://www.googleapis.com/youtube/v3/channels?part=statistics&id=<channel-id>&key=<api-key>
-  :END:
-  #+end_src
-  selector:
-  #+begin_src emacs-lisp
-  (setq org-web-track-selectors-alist
-        `((,(regexp-quote "www.googleapis.com/youtube/v3/channels")
-           (lambda (json)
-             (assoc-default 'subscriberCount
-                            (assoc-default 'statistics (aref (cdr (assoc 'items json))
-                                                             0)))))))
-  #+end_src
+Via [[https://developers.google.com/youtube/v3/docs/channels][YouTube Data API]]
+
+1. Set a new selector to obtain the number of subscribers to org-web-track-selectors-alist
+   #+begin_src emacs-lisp
+   (add-to-list 'org-web-track-selectors-alist
+                `(,(regexp-quote "www.googleapis.com/youtube/v3/channels")
+                  (lambda (tree)
+                    (require 'dash nil t)
+                    (->> tree
+                         (assoc-default 'items)
+                         (mapcar #'identity)
+                         (nth 0)
+                         (assoc-default 'statistics)
+                         (assoc-default 'subscriberCount)))))
+   #+end_src
+2. Set up a new Org entry
+   1) M-x org-web-track-setup-entry
+   2) URL: https://www.googleapis.com/youtube/v3/channels?part=statistics&id=<CHANNEL-ID>&key=<YouTube Data API Key>
