@@ -103,18 +103,10 @@ This example uses [[https://developers.google.com/youtube/v3/docs/channels][YouT
      driver.quit()
      #+end_src
 2. Set up a new selector associated with the url-match "melpa.org"
+   - Prerequisite: [[https://github.com/mgdm/htmlq][htmlq]], , an HTML parser that can be used similarly to jq
    #+begin_src emacs-lisp
    (add-to-list 'org-web-track-selectors-alist
-                `(,(regexp-quote "melpa.org/#/") .
-                  (lambda (dom)
-                    (-> dom
-                        (dom-by-class "dl-horizontal")
-                        (car)
-                        (dom-by-tag 'dd)
-                        (car)
-                        (dom-text)
-                        (split-string)
-                        (car)))))
+                "cat track.html | htmlq --text dd | head -n 1 | cut -d ' ' -f 1")
    #+end_src
 3. Set up a new Org entry in Org file
    1) M-x org-web-track-setup-entry
