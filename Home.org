@@ -76,10 +76,7 @@ This example uses [[https://developers.google.com/youtube/v3/docs/channels][YouT
    #+begin_src emacs-lisp
    (add-to-list 'org-web-track-content-fetcher-alist
                 `(,(regexp-quote "melpa.org/#/") .
-                  (lambda (url)
-                    (shell-command-to-string
-                     (format "fetch-content.py %s"
-                             (shell-quote-argument url))))))
+                  "fetch-content.py %s"))
    #+end_src
    - fetch-content.py: A simple Python script that fetches the URL and prints the content
      - Prerequisite: Ensure that [[https://selenium-python.readthedocs.io/][Python Selenium]] is installed and [[https://github.com/mozilla/geckodriver/releases][the geckodrive executable]] is available on the search path
