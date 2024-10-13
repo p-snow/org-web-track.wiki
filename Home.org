@@ -1,8 +1,8 @@
 Welcome to the org-web-track wiki!
 
-* Tracking Item Examples
+* Tracking Value Examples
 
-This section showcases how to create tracking items in the form of workflows, including command execution and variable setting.
+This section showcases how to track values in the form of workflows, including command execution and variable setting.
 
 ** Product Prices on Shopping Sites
 :PROPERTIES:
